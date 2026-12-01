@@ -1,0 +1,10 @@
+description: "The Either binary coproduct type for typed sum values in Swift."
+topics:
+  - primitives
+  - coproduct
+  - data-structures
+  - type-safety
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
