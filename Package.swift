@@ -13,9 +13,6 @@ let package = Package(
     ],
     products: [
         .library(name: "Either", targets: ["Either"]),
-
-        .library(name: "Either Foundation Integration", targets: ["Either Foundation Integration"]),
-        .library(name: "Either Test Support", targets: ["Either Test Support"]),
     ],
     dependencies: [],
     targets: [
@@ -24,27 +21,10 @@ let package = Package(
             dependencies: [],
             path: "Sources/Either"
         ),
-
-        .target(
-            name: "Either Foundation Integration",
-            dependencies: [
-                .target(name: "Either")
-            ],
-            path: "Sources/Either Foundation Integration"
-        ),
-        .target(
-            name: "Either Test Support",
-            dependencies: [
-                .target(name: "Either")
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Either Tests",
             dependencies: [
-                .target(name: "Either"),
-                .target(name: "Either Test Support"),
-                .target(name: "Either Foundation Integration"),
+                .target(name: "Either")
             ],
             path: "Tests/Either Tests"
         ),
