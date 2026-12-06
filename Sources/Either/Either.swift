@@ -22,6 +22,8 @@ where
 
 extension Either: Swift.BitwiseCopyable where Left: Swift.BitwiseCopyable, Right: Swift.BitwiseCopyable {}
 
+extension Either: Swift.Error where Left: Swift.Error, Right: Swift.Error {}
+
 extension Either: Swift.Comparable
 where
     Left: Swift.Comparable & ~Copyable,
