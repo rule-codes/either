@@ -1,6 +1,6 @@
 # either
 
-Use this package when a value is one of exactly two alternatives and neither side means failure, so `Swift.Result` would be the wrong choice. Its arms can be noncopyable or nonescapable. Start from `Either<Left, Right>`. To eliminate an impossible arm, use `Either<Never, Right>` or `Either<Left, Never>`. If the alternatives need domain names, or there are more than two, declare your own enum and give it an eliminator with the swift-coproduct package.
+Use this package when a value is one of exactly two alternatives and neither side means failure, so `Swift.Result` would be the wrong choice. Its arms can be noncopyable or nonescapable. Start from `Either<Left, Right>`. To eliminate an impossible arm, use `Either<Never, Right>` or `Either<Left, Never>`. If the alternatives need domain names, or there are more than two, declare your own enum and give it an eliminator with the coproduct package.
 
 ## Laws
 
