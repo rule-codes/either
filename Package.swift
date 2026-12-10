@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Either", targets: ["Either"])
+        .library(name: "Either", targets: ["Either"]),
+        .library(name: "Either Test Support", targets: ["Either Test Support"]),
     ],
     dependencies: [],
     targets: [
@@ -21,10 +22,18 @@ let package = Package(
             dependencies: [],
             path: "Sources/Either"
         ),
+        .target(
+            name: "Either Test Support",
+            dependencies: [
+                .target(name: "Either")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Either Tests",
             dependencies: [
-                .target(name: "Either")
+                .target(name: "Either"),
+                .target(name: "Either Test Support"),
             ],
             path: "Tests/Either Tests"
         ),

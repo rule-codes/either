@@ -1,4 +1,5 @@
 import Either
+import Either_Test_Support
 import Testing
 
 enum `Either Tests` {}
@@ -30,6 +31,7 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
     @Suite struct `Either equality hashing and descriptions preserve arm identity` {}
     @Suite struct `Either intrinsic conformances preserve payload and arm semantics` {}
     @Suite struct `Consuming Either operations support noncopyable payloads` {}
+    @Suite struct `Either laws hold` {}
 }
 
 extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
@@ -452,6 +454,26 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         let either: Either<String, Int> = .right(9)
         #expect(either.right == 9)
         #expect(either.left == nil)
+    }
+
+    @Test
+    func `left accessor borrows a nonescapable payload`() {
+        let values = [1, 2, 3]
+        let either = Either<Span<Int>, Int>.left(values.span)
+        let count = either.left?.count
+        let absent = Either<Span<Int>, Int>.right(4).left?.count
+        #expect(count == 3)
+        #expect(absent == nil)
+    }
+
+    @Test
+    func `right accessor borrows a nonescapable payload`() {
+        let values = [1, 2, 3]
+        let either = Either<Int, Span<Int>>.right(values.span)
+        let count = either.right?.count
+        let absent = Either<Int, Span<Int>>.left(4).right?.count
+        #expect(count == 3)
+        #expect(absent == nil)
     }
 }
 
@@ -941,5 +963,67 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
             return
         }
         #expect(other.label == "err-404")
+    }
+}
+
+extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
+    .`Either laws hold`
+{
+    static let samples: [Either<String, Int>] = [.left("a"), .right(7)]
+
+    @Test
+    func `swapped is an involution`() {
+        for either in Self.samples {
+            #expect(Either.Laws.involution(either))
+        }
+    }
+
+    @Test
+    func `fold calls only the handler of the active arm`() {
+        for either in Self.samples {
+            #expect(Either.Laws.fold(either))
+        }
+    }
+
+    @Test
+    func `single-arm map transforms only the active arm`() {
+        for either in Self.samples {
+            #expect(Either.Laws.map(either, right: { $0 * 2 }))
+            #expect(Either.Laws.map(either, left: { $0.count }))
+        }
+    }
+
+    @Test
+    func `single-arm flatMap transforms only the active arm`() {
+        for either in Self.samples {
+            #expect(Either.Laws.flatMap(either, right: { $0 > 0 ? .right("\($0)") : .left("none") }))
+            #expect(Either.Laws.flatMap(either, left: { .left($0.count) }))
+        }
+    }
+
+    @Test
+    func `unlabeled map keeps the arm and unlabeled flatMap lets the transform choose`() {
+        let samples: [Either<Int, Int>] = [.left(1), .right(2)]
+        for either in samples {
+            #expect(Either.Laws.map(either, { $0 * 10 }))
+            #expect(Either.Laws.flatMap(either, { $0.isMultiple(of: 2) ? .left($0) : .right($0) }))
+        }
+    }
+
+    @Test
+    func `equality and hashing check the arm first`() {
+        for value in [0, 42] {
+            #expect(Either<Int, Int>.Laws.equality(value))
+            #expect(Either<Int, Int>.Laws.hashing(value))
+        }
+    }
+
+    @Test
+    func `ordering puts left before right and orders payloads within an arm`() {
+        #expect(Either<Int, Int>.Laws.ordering(999, 0))
+        #expect(Either<Int, Int>.Laws.ordering(left: 1, 2))
+        #expect(Either<Int, Int>.Laws.ordering(left: 2, 1))
+        #expect(Either<Int, Int>.Laws.ordering(right: 1, 2))
+        #expect(Either<Int, Int>.Laws.ordering(right: 2, 2))
     }
 }
