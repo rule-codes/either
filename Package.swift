@@ -15,7 +15,9 @@ let package = Package(
         .library(name: "Either", targets: ["Either"]),
         .library(name: "Either Test Support", targets: ["Either Test Support"]),
     ],
-    dependencies: [],
+    dependencies: [
+        .package(url: "https://github.com/rule-codes/conformance", branch: "main")
+    ],
     targets: [
         .target(
             name: "Either",
@@ -34,6 +36,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Either"),
                 .target(name: "Either Test Support"),
+                .product(name: "Conformance", package: "conformance"),
             ],
             path: "Tests/Either Tests"
         ),

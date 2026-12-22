@@ -1,3 +1,4 @@
+import Conformance
 import Either
 import Either_Test_Support
 import Testing
@@ -1008,6 +1009,15 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
             #expect(Either.Laws.map(either, { $0 * 10 }))
             #expect(Either.Laws.flatMap(either, { $0.isMultiple(of: 2) ? .left($0) : .right($0) }))
         }
+    }
+
+    @Test
+    func `values are equal and hash equally exactly when arm and payload agree`() {
+        let groups: [[Either<Int, Int>]] = [
+            [.left(1), .left(1)], [.left(2)], [.right(1), .right(1)], [.right(2)],
+        ]
+        #expect(Conformance.Equality.violation(groups: groups) == nil)
+        #expect(Conformance.Hashing.violation(groups: groups) == nil)
     }
 
     @Test
