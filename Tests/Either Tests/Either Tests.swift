@@ -3,41 +3,7 @@ import Either
 import Either_Test_Support
 import Testing
 
-enum `Either Tests` {}
-
-extension `Either Tests` {
-    @Suite
-    struct `Either operations preserve the active arm and its payload` {
-    }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload` {
-    @Suite struct `Either construction transformation and conformances preserve arm semantics` {}
-
-    @Suite struct `No Either boundary cases are defined` {}
-
-    @Suite struct `No Either integration cases are defined` {}
-
-    @Suite(.serialized) struct `No Either performance cases are defined` {}
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics` {
-    @Suite struct `Either construction retains the selected arm and payload` {}
-    @Suite struct `Either mapping transforms selected arms and preserves untouched arms` {}
-    @Suite struct `Either flat mapping can change arms and preserves untouched arms` {}
-    @Suite struct `Either folding evaluates the active arm` {}
-    @Suite struct `Swapping Either exchanges arms and preserves payloads` {}
-    @Suite struct `Either accessors return only the active payload` {}
-    @Suite struct `Either eliminates impossible arms without losing the remaining payload` {}
-    @Suite struct `Either equality hashing and descriptions preserve arm identity` {}
-    @Suite struct `Either intrinsic conformances preserve payload and arm semantics` {}
-    @Suite struct `Consuming Either operations support noncopyable payloads` {}
-    @Suite struct `Either laws hold` {}
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either construction retains the selected arm and payload`
-{
+@Suite struct `Either Tests` {
 
     @Test
     func `left case stores its payload`() {
@@ -58,11 +24,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         }
         #expect(value == 42)
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either mapping transforms selected arms and preserves untouched arms`
-{
 
     @Test
     func `map(right:) preserves left case`() {
@@ -177,11 +138,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         }
         #expect(value == "5")
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either flat mapping can change arms and preserves untouched arms`
-{
 
     @Test
     func `flatMap(right:) preserves left case`() {
@@ -285,11 +241,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         )
         #expect(viaInstance == viaStatic)
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either folding evaluates the active arm`
-{
 
     @Test
     func `fold collapses left case`() {
@@ -334,11 +285,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
 
         #expect(viaInstance == viaStatic)
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Swapping Either exchanges arms and preserves payloads`
-{
 
     @Test
     func `swapped exchanges left and right`() {
@@ -437,11 +383,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         }
         #expect(value.id == 17)
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either accessors return only the active payload`
-{
 
     @Test
     func `left accessor returns Some on .left`() {
@@ -476,11 +417,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         #expect(count == 3)
         #expect(absent == nil)
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either eliminates impossible arms without losing the remaining payload`
-{
 
     @Test
     func `Either where Right == Never extracts left as value`() {
@@ -580,11 +516,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
 
         let _: (Either<Never, Never>) -> Never = _accepts
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either equality hashing and descriptions preserve arm identity`
-{
 
     @Test
     func `Either is Equatable when both arms are Equatable`() {
@@ -606,17 +537,16 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
 
     @Test
     func `Either is throwable when both arms are throwable`() {
-        let e: Either<Refusal, Conflict> = .left(Refusal())
-        let asAnyError: any Swift.Error = e
-        _ = asAnyError
+        do throws(Either<Refusal, Conflict>) {
+            throw .left(Refusal())
+        } catch {
+            #expect(error.left == Refusal())
+        }
     }
 
     @Test
     func `Either is Codable when both arms are Codable`() {
-
-        func _requireCodable<T: Codable>(_: T.Type) {}
-        _requireCodable(Either<String, Int>.self)
-        _requireCodable(Either<Int, Bool>.self)
+        #expect((Either<String, Int>.self as Any.Type) is any Codable.Type)
     }
 
     @Test
@@ -627,11 +557,10 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
     }
 
     @Test
-    func `Either is Sendable when both arms are Sendable (Copyable case)`() {
-        struct Token: Sendable { let id: Int }
-        func _requireSendable<T: Sendable>(_: T.Type) {}
-        _requireSendable(Either<Token, Token>.self)
-        _requireSendable(Either<String, Int>.self)
+    func `Either is Sendable when both arms are Sendable (Copyable case)`() async {
+        let either: Either<String, Int> = .left("sent")
+        let received = await Task { either }.value
+        #expect(received == either)
     }
 
     @Test
@@ -642,37 +571,8 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         _requireSendable(Either<Resource, Resource>.self)
     }
 
-    @Test
-    func `Either is Copyable when both arms are Copyable`() {
-        func _requireCopyable<T: Copyable>(_: T.Type) {}
-        _requireCopyable(Either<String, Int>.self)
-    }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either intrinsic conformances preserve payload and arm semantics`
-{
-
     struct Probe: ~Copyable {
         let id: Int
-    }
-
-    @Test
-    func `Either<Probe, Probe> conforms to Equatable`() {
-        func _requireEquatable<T: Swift.Equatable & ~Copyable>(_: T.Type) {}
-        _requireEquatable(Either<Probe, Probe>.self)
-    }
-
-    @Test
-    func `Either<Probe, Probe> conforms to Hashable`() {
-        func _requireHashable<T: Swift.Hashable & ~Copyable>(_: T.Type) {}
-        _requireHashable(Either<Probe, Probe>.self)
-    }
-
-    @Test
-    func `Either<Probe, Probe> conforms to Comparable`() {
-        func _requireComparable<T: Swift.Comparable & ~Copyable>(_: T.Type) {}
-        _requireComparable(Either<Probe, Probe>.self)
     }
 
     @Test
@@ -756,56 +656,9 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         b.hash(into: &hb)
         #expect(ha.finalize() == hb.finalize())
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either intrinsic conformances preserve payload and arm semantics`.Probe: Swift.Equatable
-{
-    static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
-        lhs.id == rhs.id
-    }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either intrinsic conformances preserve payload and arm semantics`.Probe: Swift.Comparable
-{
-    static func < (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
-        lhs.id < rhs.id
-    }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either intrinsic conformances preserve payload and arm semantics`.Probe: Swift.Hashable
-{
-    borrowing func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-    }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either intrinsic conformances preserve payload and arm semantics`
-{
 
     struct Cell: ~Copyable {
         let id: Int
-    }
-
-    @Test
-    func `Either<Cell, Cell> conforms to Equatable`() {
-        func _requireEquatable<T: Swift.Equatable & ~Copyable>(_: T.Type) {}
-        _requireEquatable(Either<Cell, Cell>.self)
-    }
-
-    @Test
-    func `Either<Cell, Cell> conforms to Hashable`() {
-        func _requireHashable<T: Swift.Hashable & ~Copyable>(_: T.Type) {}
-        _requireHashable(Either<Cell, Cell>.self)
-    }
-
-    @Test
-    func `Either<Cell, Cell> conforms to Comparable`() {
-        func _requireComparable<T: Swift.Comparable & ~Copyable>(_: T.Type) {}
-        _requireComparable(Either<Cell, Cell>.self)
     }
 
     @Test
@@ -837,35 +690,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         b.hash(into: &hb)
         #expect(ha.finalize() == hb.finalize())
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either intrinsic conformances preserve payload and arm semantics`.Cell: Swift.Equatable
-{
-    static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
-        lhs.id == rhs.id
-    }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either intrinsic conformances preserve payload and arm semantics`.Cell: Swift.Hashable
-{
-    borrowing func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-    }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either intrinsic conformances preserve payload and arm semantics`.Cell: Swift.Comparable
-{
-    static func < (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
-        lhs.id < rhs.id
-    }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Consuming Either operations support noncopyable payloads`
-{
 
     struct Resource: ~Copyable {
         let id: Int
@@ -965,11 +789,6 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         }
         #expect(other.label == "err-404")
     }
-}
-
-extension `Either Tests`.`Either operations preserve the active arm and its payload`.`Either construction transformation and conformances preserve arm semantics`
-    .`Either laws hold`
-{
     static let samples: [Either<String, Int>] = [.left("a"), .right(7)]
 
     @Test
@@ -1035,5 +854,93 @@ extension `Either Tests`.`Either operations preserve the active arm and its payl
         #expect(Either<Int, Int>.Laws.ordering(left: 2, 1))
         #expect(Either<Int, Int>.Laws.ordering(right: 1, 2))
         #expect(Either<Int, Int>.Laws.ordering(right: 2, 2))
+    }
+
+    @Test
+    func `map(_:left:) transforms a left and keeps a right`() {
+        let left = Either<Int, String>.map(.left(2), left: { $0 * 3 })
+        let right = Either<Int, String>.map(.right("kept"), left: { $0 * 3 })
+
+        #expect(left == .left(6))
+        #expect(right == .right("kept"))
+    }
+
+    @Test
+    func `map(_:left:right:) transforms the active arm`() {
+        let left = Either<Int, String>.map(.left(2), left: { $0 * 3 }, right: { $0.count })
+        let right = Either<Int, String>.map(.right("four"), left: { $0 * 3 }, right: { $0.count })
+
+        #expect(left == .left(6))
+        #expect(right == .right(4))
+    }
+
+    @Test
+    func `map(_:_:) transforms the payload and keeps the arm`() {
+        let left = Either<Int, Int>.map(.left(2), { $0 * 3 })
+        let right = Either<Int, Int>.map(.right(5), { $0 * 3 })
+
+        #expect(left == .left(6))
+        #expect(right == .right(15))
+    }
+
+    @Test
+    func `flatMap(_:left:) lets the transform choose for a left and keeps a right`() {
+        let chosen = Either<Int, String>.flatMap(.left(2), left: { Either<Int, String>.right("\($0)") })
+        let kept = Either<Int, String>.flatMap(.right("kept"), left: { Either<Int, String>.left($0) })
+
+        #expect(chosen == .right("2"))
+        #expect(kept == .right("kept"))
+    }
+
+    @Test
+    func `flatMap(_:_:) lets the transform choose the arm for either payload`() {
+        let fromLeft = Either<Int, Int>.flatMap(.left(2), { Either<Int, Int>.right($0 * 3) })
+        let fromRight = Either<Int, Int>.flatMap(.right(5), { Either<Int, Int>.left($0 * 3) })
+
+        #expect(fromLeft == .right(6))
+        #expect(fromRight == .left(15))
+    }
+
+    @Test
+    func `values are ordered left before right and by payload within an arm`() {
+        let ascending: [Either<Int, Int>] = [.left(1), .left(2), .right(0), .right(1)]
+
+        #expect(Conformance.Order.violation(ascending: ascending) == nil)
+    }
+}
+
+extension `Either Tests`.Probe: Swift.Equatable {
+    static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
+        lhs.id == rhs.id
+    }
+}
+
+extension `Either Tests`.Probe: Swift.Comparable {
+    static func < (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
+        lhs.id < rhs.id
+    }
+}
+
+extension `Either Tests`.Probe: Swift.Hashable {
+    borrowing func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+}
+
+extension `Either Tests`.Cell: Swift.Equatable {
+    static func == (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
+        lhs.id == rhs.id
+    }
+}
+
+extension `Either Tests`.Cell: Swift.Hashable {
+    borrowing func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+}
+
+extension `Either Tests`.Cell: Swift.Comparable {
+    static func < (lhs: borrowing Self, rhs: borrowing Self) -> Bool {
+        lhs.id < rhs.id
     }
 }
