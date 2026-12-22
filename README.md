@@ -4,6 +4,14 @@ Use this package when a value is one of exactly two alternatives and neither sid
 
 Class: atom.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/either", branch: "main")`
+- `.product(name: "Either", package: "either")`
+- `.product(name: "Either Test Support", package: "either")`
+
 ## Products
 
 - `Either` (library)
@@ -22,6 +30,10 @@ Class: atom.
 ### Either
 
 - `Either` (enum)
+
+### Either_Test_Support
+
+- `Either.Laws` (enum)
 
 ## Laws
 
