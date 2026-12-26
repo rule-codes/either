@@ -12,6 +12,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Either", package: "either")`
 - `.product(name: "Either Test Support", package: "either")`
 
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
 ## Products
 
 - `Either` (library)
